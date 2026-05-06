@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIS 150 — OSI Model: Drag & Drop + Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3350;--blue:#4f8ef7;--blue-dim:#1e2d4f;--green:#3ecf8e;--green-dim:#0d2e1f;--red:#f87171;--red-dim:#2e1010;--yellow:#fbbf24;--yellow-dim:#2e2208;--text:#e8eaf6;--text2:#8b92b8;--text3:#4a5080;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;padding:24px 16px}
+  .wrap{max-width:820px;margin:0 auto}
+  .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+  .logo{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--blue);letter-spacing:.08em}
+  .pills{display:flex;gap:8px}
+  .pill{font-family:var(--mono);font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px}
+  .pill-score{background:var(--green-dim);color:var(--green);border:1px solid #1a5c3a}
+  .pill-phase{background:var(--blue-dim);color:var(--blue);border:1px solid #2a3d70}
+  .tabs{display:flex;gap:6px;margin-bottom:16px}
+  .tab{font-size:13px;font-weight:500;padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;transition:all .15s}
+  .tab.active{background:var(--blue-dim);color:var(--blue);border-color:#2a3d70}
+  .instr{font-size:13px;color:var(--text2);margin-bottom:14px;padding:10px 14px;background:var(--surface);border-radius:8px;border:1px solid var(--border);line-height:1.6}
+  .pool-label{font-family:var(--mono);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:8px}
+  .pool{display:flex;flex-wrap:wrap;gap:6px;padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border);min-height:72px;margin-bottom:14px}
+  .drag-item{font-size:12px;font-family:var(--mono);padding:5px 10px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:grab;user-select:none;transition:all .15s}
+  .drag-item:hover{border-color:var(--blue);color:var(--blue)}
+  .drag-item.dragging{opacity:.3}
+  .osi-grid{display:grid;grid-template-columns:200px 1fr;gap:8px;margin-bottom:14px}
+  .layer-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);min-height:44px}
+  .layer-num{font-family:var(--mono);font-size:11px;font-weight:600;width:18px;flex-shrink:0}
+  .layer-name{font-size:13px;font-weight:600}
+  .drop-zone{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:8px 10px;border-radius:8px;border:1.5px dashed var(--border);background:var(--surface);min-height:44px;transition:all .15s}
+  .drop-zone.over{border-color:var(--blue);background:var(--blue-dim)}
+  .drop-zone.correct{border-color:var(--green);background:var(--green-dim)}
+  .drop-zone.wrong{border-color:var(--red);background:var(--red-dim)}
+  .dtag{font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);cursor:pointer}
+  .dtag.correct{background:var(--green-dim);border-color:#1a5c3a;color:var(--green)}
+  .dtag.wrong{background:var(--red-dim);border-color:#5c1c1c;color:var(--red)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .btn{font-family:var(--sans);font-size:13px;font-weight:500;padding:9px 18px;border-radius:8px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text2);transition:all .15s}
+  .btn:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.primary{background:var(--blue-dim);color:var(--blue);border-color:#2a3d70;font-weight:600}
+  .btn.primary:hover{background:var(--blue);color:#fff}
+  .btn.success{background:var(--green-dim);color:var(--green);border-color:#1a5c3a;font-weight:600}
+  .feedback{border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;line-height:1.7;display:none}
+  .feedback.success{background:var(--green-dim);border:1px solid #1a5c3a;color:#7ef5be}
+  .feedback.error{background:var(--red-dim);border:1px solid #5c1c1c;color:#fca5a5}
+  .feedback.info{background:var(--blue-dim);border:1px solid #2a3d70;color:#93c5fd}
+  .fb-title{font-weight:600;font-size:14px;margin-bottom:5px}
+  .prog-wrap{height:3px;background:var(--surface2);border-radius:2px;margin-bottom:16px}
+  .prog-bar{height:3px;background:var(--blue);border-radius:2px;transition:width .4s}
+  .dots{display:flex;gap:6px;margin-bottom:14px;align-items:center}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+  .dot.done{background:var(--green)}
+  .dot.active{background:var(--blue);box-shadow:0 0 6px var(--blue)}
+  .dot-lbl{font-size:12px;color:var(--text3);font-family:var(--mono);margin-left:6px}
+  .q-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px}
+  .q-label{font-family:var(--mono);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:8px}
+  .q-text{font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px;line-height:1.5}
+  .q-opts{display:flex;flex-direction:column;gap:6px}
+  .q-opt{font-size:13px;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;text-align:left;transition:all .15s}
+  .q-opt:hover{border-color:var(--blue);color:var(--text)}
+  .q-opt.ok{background:var(--green-dim);border-color:#1a5c3a;color:var(--green)}
+  .q-opt.bad{background:var(--red-dim);border-color:#5c1c1c;color:var(--red)}
+  .q-opt.reveal{background:var(--green-dim);border-color:#1a5c3a;color:var(--green)}
+  .finish-score{font-family:var(--mono);font-size:36px;font-weight:600;color:var(--green);margin:12px 0}
+  @media(max-width:540px){.osi-grid{grid-template-columns:1fr}.header{flex-direction:column;gap:10px;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="logo">CIS 150 // OSI MODEL LAB</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:3px;font-family:var(--mono)">Week 1 — Pre-quiz activity</div>
+    </div>
+    <div class="pills">
+      <span class="pill pill-score" id="score-el">Score: 0</span>
+      <span class="pill pill-phase" id="phase-el">Part 1 of 2</span>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab1" onclick="showTab(1)">Part 1 — drag & drop</button>
+    <button class="tab" id="tab2" onclick="showTab(2)">Part 2 — quiz</button>
+  </div>
+  <div id="part1">
+    <div class="instr">Drag each protocol or device from the pool below into its correct OSI layer. Click a placed item to remove it. When done, click Check answers.</div>
+    <div class="pool-label">Item pool — drag from here</div>
+    <div class="pool" id="pool" ondragover="event.preventDefault()" ondrop="dropToPool(event)"></div>
+    <div class="pool-label">OSI layers — drop items here</div>
+    <div class="osi-grid">
+      <div id="layer-labels"></div>
+      <div id="drop-zones"></div>
+    </div>
+    <div class="feedback" id="d-fb"></div>
+    <div class="btns">
+      <button class="btn primary" onclick="checkDrag()">Check answers</button>
+      <button class="btn" onclick="resetDrag()">Reset</button>
+      <button class="btn" id="go-quiz" style="display:none" onclick="showTab(2)">Continue to quiz →</button>
+    </div>
+  </div>
+  <div id="part2" style="display:none">
+    <div class="prog-wrap"><div class="prog-bar" id="qprog" style="width:0%"></div></div>
+    <div class="dots" id="qdots"></div>
+    <div id="q-area"></div>
+    <div class="feedback" id="q-fb"></div>
+    <div class="btns" id="q-btns"></div>
+  </div>
+</div>
+<script>
+const L=[
+  {n:7,name:"Application",col:"#185FA5",items:["HTTP","HTTPS","FTP","DNS","SMTP","Telnet"]},
+  {n:6,name:"Presentation",col:"#0F6E56",items:["SSL/TLS","JPEG","ASCII","encryption"]},
+  {n:5,name:"Session",col:"#3B6D11",items:["NetBIOS","RPC","SQL session"]},
+  {n:4,name:"Transport",col:"#854F0B",items:["TCP","UDP","port numbers"]},
+  {n:3,name:"Network",col:"#993C1D",items:["IP","ICMP","router","packets"]},
+  {n:2,name:"Data Link",col:"#3C3489",items:["MAC address","switch","ARP","frames"]},
+  {n:1,name:"Physical",col:"#5F5E5A",items:["cables","NIC","hub","repeater","bits"]}
+];
+const Qs=[
+  {q:"A web browser sends an HTTP request to load a webpage. Which OSI layer does HTTP operate at?",opts:["Layer 3 — Network","Layer 4 — Transport","Layer 6 — Presentation","Layer 7 — Application"],ans:3,ex:"HTTP is an Application layer protocol (Layer 7). This is where end-user applications communicate over the network."},
+  {q:"TCP provides reliable, ordered delivery of data. Which OSI layer does TCP operate at?",opts:["Layer 2 — Data Link","Layer 3 — Network","Layer 4 — Transport","Layer 5 — Session"],ans:2,ex:"TCP operates at Layer 4 — Transport. It handles reliable delivery, flow control, and error correction between hosts."},
+  {q:"A router receives a packet and decides where to forward it. Which OSI layer handles routing?",opts:["Layer 1 — Physical","Layer 2 — Data Link","Layer 3 — Network","Layer 4 — Transport"],ans:2,ex:"Routers operate at Layer 3 — Network. They use IP addresses to make forwarding decisions and route packets toward their destination."},
+  {q:"SSL/TLS encrypts data before transmission. Which OSI layer handles encryption and data formatting?",opts:["Layer 4 — Transport","Layer 5 — Session","Layer 6 — Presentation","Layer 7 — Application"],ans:2,ex:"Layer 6 — Presentation handles data translation, encryption, and compression. SSL/TLS encrypts data at this layer."},
+  {q:"A switch forwards frames using MAC addresses. At which OSI layer does a switch operate?",opts:["Layer 1 — Physical","Layer 2 — Data Link","Layer 3 — Network","Layer 4 — Transport"],ans:1,ex:"Switches operate at Layer 2 — Data Link. They use MAC addresses to forward frames within a local network segment."},
+  {q:"Which OSI layer converts data into electrical signals on a network cable?",opts:["Layer 1 — Physical","Layer 2 — Data Link","Layer 3 — Network","Layer 4 — Transport"],ans:0,ex:"Layer 1 — Physical transmits raw bits as electrical, optical, or radio signals. Cables, NICs, hubs, and repeaters all operate here."},
+  {q:"NetBIOS establishes and manages communication sessions between computers. Which layer handles sessions?",opts:["Layer 3 — Network","Layer 4 — Transport","Layer 5 — Session","Layer 6 — Presentation"],ans:2,ex:"Layer 5 — Session manages dialogues (sessions) between computers. NetBIOS and RPC are Session layer protocols."}
+];
+let placed={};let checked=false;let totalScore=0;let qIdx=0;let qScore=0;let qAnswered=false;
+function buildDrag(){
+  placed={};checked=false;
+  const all=L.flatMap(l=>l.items).sort(()=>Math.random()-.5);
+  document.getElementById("pool").innerHTML="";
+  all.forEach(item=>addToPool(item));
+  document.getElementById("layer-labels").innerHTML="";
+  document.getElementById("drop-zones").innerHTML="";
+  L.forEach(l=>{
+    const row=document.createElement("div");row.className="layer-row";
+    row.style.borderLeft=`3px solid ${l.col}`;
+    row.innerHTML=`<span class="layer-num" style="color:${l.col}">${l.n}</span><span class="layer-name">${l.name}</span>`;
+    document.getElementById("layer-labels").appendChild(row);
+    const dz=document.createElement("div");dz.className="drop-zone";dz.dataset.layer=l.n;
+    dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over");});
+    dz.addEventListener("dragleave",()=>dz.classList.remove("over"));
+    dz.addEventListener("drop",e=>{
+      e.preventDefault();dz.classList.remove("over");
+      const item=e.dataTransfer.getData("text");
+      if(!placed[l.n])placed[l.n]=[];
+      if(!placed[l.n].includes(item)){
+        placed[l.n].push(item);
+        const src=document.getElementById("pi-"+item.replace(/[^a-z0-9]/gi,"_"));
+        if(src)src.remove();
+        renderTags();
+      }
+    });
+    document.getElementById("drop-zones").appendChild(dz);
+  });
+}
+function addToPool(item){
+  const el=document.createElement("div");el.className="drag-item";el.draggable=true;el.textContent=item;
+  el.id="pi-"+item.replace(/[^a-z0-9]/gi,"_");
+  el.addEventListener("dragstart",e=>{e.dataTransfer.setData("text",item);el.classList.add("dragging");});
+  el.addEventListener("dragend",()=>el.classList.remove("dragging"));
+  document.getElementById("pool").appendChild(el);
+}
+function renderTags(){
+  L.forEach(l=>{
+    const dz=document.querySelector(`[data-layer="${l.n}"]`);if(!dz)return;
+    dz.querySelectorAll(".dtag").forEach(t=>t.remove());
+    (placed[l.n]||[]).forEach(item=>{
+      const tag=document.createElement("span");tag.className="dtag";tag.textContent=item;tag.title="Click to remove";
+      tag.addEventListener("click",()=>{if(checked)return;placed[l.n]=placed[l.n].filter(i=>i!==item);renderTags();addToPool(item);});
+      dz.appendChild(tag);
+    });
+  });
+}
+function dropToPool(e){e.preventDefault();}
+function checkDrag(){
+  checked=true;let correct=0;let total=0;
+  L.forEach(l=>{
+    const dz=document.querySelector(`[data-layer="${l.n}"]`);
+    (placed[l.n]||[]).forEach(item=>{
+      total++;const ok=l.items.includes(item);if(ok)correct++;
+      dz.querySelectorAll(".dtag").forEach(t=>{if(t.textContent===item)t.className="dtag "+(ok?"correct":"wrong");});
+    });
+    if((placed[l.n]||[]).length>0){const allOk=(placed[l.n]||[]).every(i=>l.items.includes(i));dz.className="drop-zone "+(allOk?"correct":"wrong");}
+  });
+  totalScore+=Math.round((correct/Math.max(total,1))*20);
+  document.getElementById("score-el").textContent="Score: "+totalScore;
+  const fb=document.getElementById("d-fb");fb.style.display="block";
+  if(correct===total&&total>0){fb.className="feedback success";fb.innerHTML=`<div class="fb-title">All ${total} items correct!</div>You correctly identified protocols and devices for each OSI layer. Continue to the quiz!`;}
+  else{fb.className="feedback error";fb.innerHTML=`<div class="fb-title">${correct} of ${total} correct</div>Review the highlighted items. Layer 7=Application (HTTP/DNS), Layer 4=Transport (TCP/UDP), Layer 3=Network (IP/router), Layer 2=Data Link (switch/MAC), Layer 1=Physical (cables/NIC).`;}
+  document.getElementById("go-quiz").style.display="inline-block";
+}
+function resetDrag(){document.getElementById("d-fb").style.display="none";document.getElementById("go-quiz").style.display="none";buildDrag();}
+function showTab(n){
+  document.getElementById("part1").style.display=n===1?"block":"none";
+  document.getElementById("part2").style.display=n===2?"block":"none";
+  document.getElementById("tab1").className="tab"+(n===1?" active":"");
+  document.getElementById("tab2").className="tab"+(n===2?" active":"");
+  document.getElementById("phase-el").textContent="Part "+n+" of 2";
+  if(n===2)renderQ();
+}
+function renderDots(){
+  let h="";for(let i=0;i<Qs.length;i++){h+=`<div class="dot${i<qIdx?" done":i===qIdx?" active":""}"></div>`;}
+  h+=`<span class="dot-lbl">Q${qIdx+1} / ${Qs.length}</span>`;
+  document.getElementById("qdots").innerHTML=h;
+  document.getElementById("qprog").style.width=(qIdx/Qs.length*100)+"%";
+}
+function renderQ(){
+  if(qIdx>=Qs.length){showFinish();return;}
+  qAnswered=false;const q=Qs[qIdx];renderDots();
+  document.getElementById("q-area").innerHTML=`<div class="q-card"><div class="q-label">OSI quiz — question ${qIdx+1}</div><div class="q-text">${q.q}</div><div class="q-opts">${q.opts.map((o,i)=>`<button class="q-opt" onclick="answerQ(${i})">${o}</button>`).join("")}</div></div>`;
+  document.getElementById("q-fb").style.display="none";
+  document.getElementById("q-btns").innerHTML="";
+}
+function answerQ(i){
+  if(qAnswered)return;qAnswered=true;const q=Qs[qIdx];
+  document.querySelectorAll(".q-opt").forEach((o,idx)=>{o.disabled=true;if(idx===q.ans)o.className="q-opt reveal";});
+  const ok=i===q.ans;if(ok){totalScore+=10;qScore++;}
+  document.querySelectorAll(".q-opt")[i].className="q-opt "+(ok?"ok":"bad");
+  document.getElementById("score-el").textContent="Score: "+totalScore;
+  const fb=document.getElementById("q-fb");fb.style.display="block";
+  fb.className="feedback "+(ok?"success":"error");
+  fb.innerHTML=`<div class="fb-title">${ok?"Correct!":"Not quite"}</div>${q.ex}`;
+  document.getElementById("q-btns").innerHTML=`<button class="btn primary" onclick="${qIdx>=Qs.length-1?"showFinish()":"nextQ()"}">${qIdx>=Qs.length-1?"View final score →":"Next question →"}</button>`;
+}
+function nextQ(){qIdx++;renderQ();}
+function showFinish(){
+  document.getElementById("qprog").style.width="100%";
+  document.getElementById("qdots").innerHTML=`<span class="dot-lbl" style="color:#3ecf8e">All done!</span>`;
+  const pct=Math.round(qScore/Qs.length*100);
+  const msg=pct>=80?"Excellent — you are ready for Quiz 1!":pct>=60?"Good effort — review any missed layers before Quiz 1.":"Review the OSI model and try again before Quiz 1.";
+  document.getElementById("q-area").innerHTML=`<div class="q-card"><div class="q-label">Activity complete</div><div class="q-text">OSI model — final results</div><div class="finish-score">${qScore} / ${Qs.length}</div><div style="font-size:13px;color:#8b92b8;line-height:1.6">${msg}<br><br>Total activity score: <strong style="color:#3ecf8e">${totalScore}</strong></div></div>`;
+  document.getElementById("q-fb").style.display="none";
+  document.getElementById("q-btns").innerHTML=`<button class="btn success" onclick="location.reload()">Try again</button>`;
+}
+buildDrag();
+</script>
+</body>
+</html>
